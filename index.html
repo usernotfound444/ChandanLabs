@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101116">
+<meta name="description" content="Windows utilities and original indie games by B D Chandan Behera. Explore, download, and view the source on GitHub.">
+<title>Chandan Labs — Software & Games</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#collection">Skip to projects</a>
+<header class="header">
+  <div class="shell header-inner">
+    <a class="brand" href="#" aria-label="Chandan Labs home"><span class="brand-mark">CL<span>.</span></span><span>Chandan<span class="muted"> Labs</span></span></a>
+    <nav aria-label="Main navigation"><a href="#collection" data-filter-nav="utility">Software</a><a href="#collection" data-filter-nav="game">Games</a><a href="#about">About</a></nav>
+    <a class="outline small github" href="https://github.com/usernotfound444" target="_blank" rel="noopener noreferrer">GitHub profile</a>
+  </div>
+</header>
+<main>
+  <section class="hero shell" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> Independent development studio</p>
+      <h1 id="hero-title">Built for real life.<br><em>Made to explore.</em></h1>
+      <p class="hero-description">A growing collection of practical Windows software and original indie games by B D Chandan Behera. Local-first, thoughtful tools for the way you work and play.</p>
+      <div class="hero-actions"><a class="primary" href="#collection" data-filter-nav="all">Explore projects</a><a class="text-link" href="https://github.com/usernotfound444" rel="noopener noreferrer" target="_blank">View GitHub profile</a></div>
+      <div class="hero-facts"><span><b>5</b> utilities</span><span><b>2</b> indie games</span><span>Windows 11 x64</span></div>
+    </div>
+    <div class="featured">
+      <div class="featured-top"><span class="window-dots"><i></i><i></i><i></i></span><span>FileSense 1.1.0</span><span class="label-public">Public</span></div>
+      <button class="hero-image image-trigger" type="button" data-project="filesense" aria-label="Enlarge FileSense screenshot"><img src="assets/filesense.png" alt="Actual FileSense storage overview with an example indexed workspace"></button>
+      <div class="featured-bottom"><div><strong>Know your files. Reclaim your space.</strong><span>FileSense • Windows utility • Prerelease</span></div><a class="outline small" href="https://github.com/usernotfound444/FileSense/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">View release</a></div>
+    </div>
+  </section>
+
+  <section id="collection" class="collection shell" aria-labelledby="collection-title">
+    <div class="section-heading"><div><h2 id="collection-title">The collection</h2><p>Find the right tool or your next challenge.</p></div><span id="result-count" class="result-count" aria-live="polite">7 projects</span></div>
+    <div class="toolbar">
+      <div class="tabs" aria-label="Filter projects"><button type="button" class="tab active" data-filter="all" aria-pressed="true">All projects</button><button type="button" class="tab" data-filter="utility" aria-pressed="false">Utilities</button><button type="button" class="tab" data-filter="game" aria-pressed="false">Games</button><button type="button" class="tab" data-filter="public" aria-pressed="false">Public downloads</button></div>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search projects" aria-label="Search projects"></label>
+    </div>
+    <div id="projects" class="project-grid"></div>
+    <p id="empty" class="empty" hidden>No projects match your search. Try another keyword or filter.</p>
+  </section>
+
+  <section class="guide shell" aria-labelledby="guide-title">
+    <div><h2 id="guide-title">Ready to get started?</h2><p>Every download points to the original GitHub release. Private projects require access to their repository. Prereleases may have unverified functionality.</p></div>
+    <div class="guide-steps"><article><span class="step-icon" aria-hidden="true">↓</span><h3>Download</h3><p>Choose a Windows x64 installer or game ZIP from the release.</p></article><article><span class="step-icon" aria-hidden="true">✓</span><h3>Verify</h3><p>Compare the file's SHA-256 checksum with the release checksums. Windows may warn about unsigned builds.</p></article><article><span class="step-icon" aria-hidden="true">▷</span><h3>Launch</h3><p>Run the installer, or extract a game ZIP and open its executable.</p></article></div>
+  </section>
+
+  <section id="about" class="about shell">
+    <div class="about-mark" aria-hidden="true">CL<span>.</span></div>
+    <div><h2>Built by Chandan.</h2><p>I'm B D Chandan Behera, an Electronics and Communication Engineering student at NIT Rourkela. I build things that solve real-life problems, and experiment with games, desktop systems and local-first software.</p><a class="outline" href="https://github.com/usernotfound444" rel="noopener noreferrer" target="_blank">Explore my GitHub</a></div>
+  </section>
+</main>
+<footer class="footer"><div class="shell footer-inner"><span>Chandan Labs · B D Chandan Behera</span><span>Release availability checked 29 December 2026</span></div></footer>
+<dialog id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><h2 id="dialog-title"></h2><button type="button" id="close-dialog" aria-label="Close details">×</button></div><div id="dialog-content"></div></dialog>
+<noscript><p class="shell">Enable JavaScript for project browsing. All projects are listed on <a href="https://github.com/usernotfound444">GitHub</a>.</p></noscript>
+<script src="app.js"></script>
+</body></html>
