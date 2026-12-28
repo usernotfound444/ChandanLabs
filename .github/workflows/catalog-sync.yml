@@ -1,0 +1,54 @@
+name: Refresh public project catalog
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'catalog.mjs'
+      - 'seed.mjs'
+      - 'scripts/sync-catalog.mjs'
+      - 'tests/catalog.test.mjs'
+      - '.github/workflows/catalog-sync.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chandan-labs-catalog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate discovery logic
+        run: node --test tests/catalog.test.mjs
+      - name: Fetch public projects and release assets
+        run: node scripts/sync-catalog.mjs "$RUNNER_TEMP/catalog.json"
+      - name: Publish validated cache to dedicated data branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin refs/heads/catalog-data >/dev/null; then
+            git fetch origin refs/heads/catalog-data:refs/remotes/origin/catalog-data
+            git switch -c catalog-data --track origin/catalog-data
+          else
+            result=$?
+            if [ "$result" -ne 2 ]; then exit "$result"; fi
+            git switch --orphan catalog-data
+          fi
+          cp "$RUNNER_TEMP/catalog.json" catalog.json
+          git add catalog.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh public project catalog'
+            git push origin HEAD:refs/heads/catalog-data
+          fi

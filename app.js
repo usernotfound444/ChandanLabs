@@ -1,58 +1,96 @@
-"use strict";
-const owner="usernotfound444";
-const projects=[
- {id:"filesense",name:"FileSense",repo:"FileSense",version:"1.1.0",kind:"utility",category:"File management",visibility:"public",pre:true,asset:"FileSense_1.1.0_x64-setup.exe",size:5539255,tone:"#88b8ff",desc:"See what is taking up space, find duplicate files, and preview safer ways to organize and clean up your computer.",features:["Interactive drive and storage analysis","BLAKE3 duplicate detection","Preview-first organization and journaled recovery","Persistent local file search"],limits:"Unsigned installer; clean-machine verification remains limited. Review cleanup candidates before modifying files."},
- {id:"campuspilot",name:"CampusPilot",repo:"CampusPilot",version:"1.1.0",kind:"utility",category:"Academic workspace",visibility:"private",pre:true,asset:"CampusPilot_1.1.0_x64-setup.exe",size:3119801,tone:"#6fd9be",desc:"Stay ahead of classes, attendance, GPA, exams and deadlines with institution-specific academic rules.",features:["Configurable attendance and GPA policies","Timetable, exams and assignments","Study planning and learning resources","Local reminders and backup"],limits:"Private prerelease. Course-specific grade tables and some notification scenarios remain unverified or incomplete."},
- {id:"lifeledger",name:"LifeLedger",repo:"LifeLedger",version:"2.0.0",kind:"utility",category:"Personal organization",visibility:"private",pre:true,asset:"LifeLedger_2.0.0_x64-setup.exe",size:2815453,tone:"#66d7c3",desc:"Bring finances, subscriptions, bills, reminders, documents and goals into one local-first workspace.",features:["Transaction and budget tracking","Subscriptions and recurring bills","Calendar, tasks and goals","Encrypted document vault and portable backups"],limits:"Private prerelease. Cloud sync and encrypted notes are deferred; visible notification receipt needs further verification."},
- {id:"netsense",name:"NetSense",repo:"NetSense",version:"1.0.0",kind:"utility",category:"Network diagnostics",visibility:"private",pre:true,asset:"NetSense_1.0.0_x64-setup.exe",size:3207241,tone:"#76bdff",desc:"Understand latency spikes, network performance and connection interruptions using real diagnostic measurements.",features:["Live adapter throughput and latency","Gaming and hotspot diagnostics","Wi-Fi, DNS and supported speed tests","Session history, alerts and exportable reports"],limits:"Private prerelease. Physical tethering and network interruption tests remain outstanding. Does not guarantee faster internet."},
- {id:"powerwatch",name:"PowerWatch",repo:"PowerWatch",version:"1.0.0",kind:"utility",category:"Hardware & battery",visibility:"private",pre:true,asset:"PowerWatch_1.0.0_x64-setup.exe",size:3357735,tone:"#77e4ac",desc:"Understand battery health, resource usage and available hardware telemetry with a lightweight monitoring workspace.",features:["Reported battery capacity and cycles","CPU, memory and GPU monitoring","Supported NVIDIA temperature and power","Diagnostics, charging history and reports"],limits:"Private prerelease. Sensor availability varies; CPU package temperature, CPU power and wall power are unavailable."},
- {id:"descent",name:"Endless Descent",repo:"EndlessDescent",version:"1.0.0",kind:"game",category:"Action roguelike",visibility:"public",pre:false,asset:"EndlessDescent-Windows-x64.zip",size:36406972,tone:"#d7acff",desc:"Venture into the Hollow, fight guardians, discover loot and descend through an endlessly generated dungeon.",features:["Procedural dungeon floors","Combat, loot and character progression","Six changing biomes","Offline play and controller mappings"],limits:"The game is unsigned; physical controller and sustained frame-rate testing remain outstanding.",art:true},
- {id:"tower",name:"The Infinite Tower",repo:"InfiniteTower",version:"1.0.0",kind:"game",category:"Vertical platformer",visibility:"private",pre:true,asset:"InfiniteTower_1.0.0_Windows_x64.zip",size:35614152,tone:"#f2c37e",desc:"Climb through shifting fantasy realms, master jumps and dashes, and escape the rising Hollow Mist.",features:["Procedural vertical climbing","Six biomes and four playable characters","Standard, Hardcore and Practice modes","Local records and achievements"],limits:"Private prerelease. Controller hardware and extended human playtesting remain outstanding. Active runs cannot resume after quitting."}
-];
-const repository=p=>"https://github.com/"+owner+"/"+p.repo;
-const release=p=>repository(p)+"/releases/tag/v"+p.version;
-const download=p=>repository(p)+"/releases/download/v"+p.version+"/"+p.asset;
-const checksum=p=>repository(p)+"/releases/download/v"+p.version+"/SHA256SUMS.txt";
-const size=p=>(p.size/1048576).toFixed(p.size>10485760?1:2)+" MiB";
-const format=p=>p.kind==="utility"?"Installer":"ZIP";
-const status=p=>p.pre?"Prerelease":"Release";
-const imgDescription=p=>p.art?"Original game artwork from Endless Descent": "Actual "+p.name+" screenshot";
+import { OWNER, CACHE_URL, REFRESH_MS, fallbackProjects, validateCatalog, discover, repository, release, download, checksum, imageUrl } from './catalog.mjs';
+
+let projects=fallbackProjects();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const external='target="_blank" rel="noopener noreferrer"';
 const container=document.getElementById("projects");
 const search=document.getElementById("search");
-let activeFilter="all",lastTrigger=null;
+const syncStatus=document.getElementById("sync-status");
+const refreshButton=document.getElementById("refresh-catalog");
+let activeFilter="all",lastTrigger=null,busy=false,lastChecked=0;
+const status=p=>!p.releaseTag?'No release':p.pre?'Prerelease':'Release';
+const version=p=>p.releaseTag??'Unreleased';
+const size=p=>p.size?(p.size/1048576).toFixed(p.size>10485760?1:2)+" MiB":null;
+const format=p=>p.asset?.toLowerCase().endsWith('.zip')?'ZIP package':p.asset?.toLowerCase().endsWith('.msi')?'MSI installer':p.asset?.toLowerCase().endsWith('.exe')?'EXE installer':null;
+const metadata=p=>p.visibility!=='public'?'Restricted or unavailable on GitHub':p.asset?[format(p),size(p)].filter(Boolean).join(' · '):p.releaseTag?'See available release assets':'Source available · no published release';
+const imageDescription=p=>p.art?'Original game artwork':'Project screenshot';
+const primaryLink=p=>download(p)??(p.releaseTag?release(p):repository(p));
+const primaryText=p=>p.visibility!=='public'?'Private release':download(p)?'Download':p.releaseTag?'View release':'View source';
+const noImage=p=>'<span class="project-placeholder"><strong>'+esc(p.name)+'</strong><span>'+esc(p.category)+'</span></span>';
+const imageMarkup=p=>imageUrl(p)?'<img src="'+esc(imageUrl(p))+'" alt="'+esc(p.name+' '+imageDescription(p).toLowerCase())+'" loading="lazy">'+noImage(p):noImage(p);
+const imageClass=p=>imageUrl(p)?' has-image':'';
 function card(p){
- return `<article class="project-card" style="--tone:${p.tone}">
-  <button type="button" class="card-image image-trigger ${p.kind==="game"?"pixel":""}" data-project="${p.id}" aria-label="View ${p.name} details"><img src="assets/${p.id}.png" alt="${imgDescription(p)}" loading="lazy"><span class="image-caption">${p.art?"Original game art":"Screenshot"}</span></button>
-  <div class="card-body"><div class="card-heading"><h3>${p.name}</h3><span class="version">v${p.version}</span></div><p class="category">${p.category}</p><p class="description">${p.desc}</p>
-  <div class="card-status"><span class="chip ${p.visibility}">${p.visibility==="public"?"Public":"Private access"}</span><span class="chip">${status(p)}</span></div>
-  <p class="meta-line">Windows x64 · ${format(p)} · ${size(p)}</p>
-  <div class="card-actions"><a class="primary ${p.visibility==="private"?"private-action":""}" href="${p.visibility==="public"?download(p):release(p)}" ${external}>${p.visibility==="public"?"Download":"Private release"}</a><a class="outline" href="${repository(p)}" ${external}>Source</a></div>
-  <button class="detail-btn" type="button" data-project="${p.id}">Project details</button></div></article>`;
+ return '<article class="project-card" style="--tone:'+esc(p.tone)+'">'+
+  '<button type="button" class="card-image image-trigger'+(p.kind==='game'?' pixel':'')+imageClass(p)+'" data-project="'+esc(p.id)+'" aria-label="View '+esc(p.name)+' details">'+imageMarkup(p)+(imageUrl(p)?'<span class="image-caption">'+esc(imageDescription(p))+'</span>':'')+'</button>'+
+  '<div class="card-body"><div class="card-heading"><h3>'+esc(p.name)+'</h3><span class="version">'+esc(version(p))+'</span></div><p class="category">'+esc(p.category)+'</p><p class="description">'+esc(p.desc)+'</p>'+
+  '<div class="card-status"><span class="chip '+p.visibility+'">'+(p.visibility==='public'?'Public':'Private / unavailable')+'</span><span class="chip">'+esc(status(p))+'</span></div>'+
+  '<p class="meta-line">'+esc(metadata(p))+'</p>'+
+  '<div class="card-actions"><a class="primary '+(p.visibility!=='public'?'private-action':'')+'" href="'+esc(primaryLink(p))+'" '+external+'>'+esc(primaryText(p))+'</a><a class="outline" href="'+esc(repository(p))+'" '+external+'>Source</a></div>'+
+  '<button class="detail-btn" type="button" data-project="'+esc(p.id)+'">Project details</button></div></article>';
 }
 function render(){
  const q=search.value.trim().toLowerCase();
- const result=projects.filter(p=>(activeFilter==="all"||activeFilter===p.kind||(activeFilter==="public"&&p.visibility==="public"))&&(`${p.name} ${p.category} ${p.desc} ${p.features.join(" ")}`).toLowerCase().includes(q));
- container.innerHTML=result.map(card).join("");
- document.getElementById("result-count").textContent=result.length+" "+(result.length===1?"project":"projects");
- document.getElementById("empty").hidden=result.length!==0;
+ const result=projects.filter(p=>(activeFilter==='all'||activeFilter===p.kind||(activeFilter==='public'&&p.visibility==='public'&&download(p)))&&([p.name,p.category,p.desc,...p.features].join(' ')).toLowerCase().includes(q));
+ container.innerHTML=result.map(card).join('');
+ document.getElementById('result-count').textContent=result.length+' '+(result.length===1?'project':'projects');
+ document.getElementById('empty').hidden=result.length!==0;
+ document.getElementById('utility-count').textContent=projects.filter(p=>p.kind==='utility').length;
+ document.getElementById('game-count').textContent=projects.filter(p=>p.kind==='game').length;
+ const featured=projects.find(p=>p.id==='filesense');
+ const panel=document.getElementById('featured');
+ panel.hidden=!featured;
+ if(featured){
+  document.getElementById('featured-version').textContent=featured.name+' '+version(featured);
+  document.getElementById('featured-visibility').textContent=featured.visibility==='public'?'Public':'Restricted';
+  document.getElementById('featured-meta').textContent=featured.name+' · Utility · '+status(featured);
+  document.getElementById('featured-release').href=release(featured);
+ }
 }
 function filter(value,resetSearch=false){
- activeFilter=value;
- if(resetSearch)search.value="";
- document.querySelectorAll("[data-filter]").forEach(el=>{const selected=el.dataset.filter===value;el.classList.toggle("active",selected);el.setAttribute("aria-pressed",String(selected));});render();
+ activeFilter=value;if(resetSearch)search.value='';
+ document.querySelectorAll('[data-filter]').forEach(el=>{const selected=el.dataset.filter===value;el.classList.toggle('active',selected);el.setAttribute('aria-pressed',String(selected));});render();
 }
-document.querySelectorAll("[data-filter]").forEach(el=>el.addEventListener("click",()=>filter(el.dataset.filter)));
-document.querySelectorAll("[data-filter-nav]").forEach(el=>el.addEventListener("click",()=>filter(el.dataset.filterNav,true)));
-search.addEventListener("input",render);
-const dialog=document.getElementById("project-dialog");
+document.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('click',()=>filter(el.dataset.filter)));
+document.querySelectorAll('[data-filter-nav]').forEach(el=>el.addEventListener('click',()=>filter(el.dataset.filterNav,true)));
+search.addEventListener('input',render);
+const dialog=document.getElementById('project-dialog');
 function openProject(p,trigger){
- lastTrigger=trigger;document.getElementById("dialog-title").textContent=p.name+" · v"+p.version;
- document.getElementById("dialog-content").innerHTML=`<img class="dialog-image ${p.kind==="game"?"pixel":""}" src="assets/${p.id}.png" alt="${imgDescription(p)}"><div class="dialog-body"><p>${p.desc}</p><ul>${p.features.map(f=>"<li>"+f+"</li>").join("")}</ul><p class="meta-line">Windows x64 · ${format(p)} · ${size(p)} · ${status(p)}</p><div class="dialog-note">${p.limits} ${p.visibility==="private"?"Only authorized GitHub users can access this project's release.":""}</div><div class="dialog-actions"><a class="primary" href="${p.visibility==="public"?download(p):release(p)}" ${external}>${p.visibility==="public"?"Download":"Open private release"}</a><a class="outline" href="${release(p)}" ${external}>Release notes</a><a class="outline" href="${checksum(p)}" ${external}>Checksums</a><a class="outline" href="${repository(p)}" ${external}>Source code</a></div></div>`;
+ lastTrigger=trigger;document.getElementById('dialog-title').textContent=p.name+' · '+version(p);
+ const img=imageUrl(p)?'<div class="dialog-art has-image"><img class="dialog-image '+(p.kind==='game'?'pixel':'')+'" src="'+esc(imageUrl(p))+'" alt="'+esc(p.name+' '+imageDescription(p))+'">'+noImage(p)+'</div>':'';
+ const notes=(p.stale?'This is a previously listed project. Current release availability is not confirmed. ':'')+p.limits+(p.visibility!=='public'?' Only authorized GitHub users can access private releases.':'');
+ document.getElementById('dialog-content').innerHTML=img+'<div class="dialog-body"><p>'+esc(p.desc)+'</p>'+(p.features.length?'<ul>'+p.features.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'')+'<p class="meta-line">'+esc(metadata(p))+' · '+esc(status(p))+'</p><div class="dialog-note">'+esc(notes)+'</div><div class="dialog-actions"><a class="primary" href="'+esc(primaryLink(p))+'" '+external+'>'+esc(primaryText(p))+'</a>'+(p.releaseTag?'<a class="outline" href="'+esc(release(p))+'" '+external+'>Release notes</a>':'')+(checksum(p)?'<a class="outline" href="'+esc(checksum(p))+'" '+external+'>Checksums</a>':'')+'<a class="outline" href="'+esc(repository(p))+'" '+external+'>Source code</a></div></div>';
  dialog.showModal();
 }
-document.addEventListener("click",e=>{const t=e.target.closest("button[data-project]");if(t){const p=projects.find(x=>x.id===t.dataset.project);if(p)openProject(p,t);}});
-document.getElementById("close-dialog").addEventListener("click",()=>dialog.close());
-dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
-dialog.addEventListener("close",()=>{if(lastTrigger?.isConnected)lastTrigger.focus()});
-render();
+document.addEventListener('click',e=>{const t=e.target.closest('button[data-project]');if(t){const p=projects.find(x=>x.id===t.dataset.project);if(p)openProject(p,t);}});
+document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement){const parent=e.target.closest('.has-image');if(parent){parent.classList.remove('has-image');e.target.hidden=true;}}},true);
+document.getElementById('close-dialog').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+dialog.addEventListener('close',()=>{if(lastTrigger?.isConnected)lastTrigger.focus()});
+function setCatalog(c,label){
+ projects=c.projects;lastChecked=Date.parse(c.checkedAt);
+ render();syncStatus.textContent=label+' · '+new Date(lastChecked).toLocaleString();
+}
+const cacheKey='chandan-labs-public-catalog-v1';
+function loadLocal(){
+ try{const c=validateCatalog(JSON.parse(localStorage.getItem(cacheKey)));setCatalog(c,'Last successful check');return c;}catch{return null;}
+}
+function saveLocal(c){try{localStorage.setItem(cacheKey,JSON.stringify(c));}catch{}}
+async function refresh(force=false){
+ if(busy)return;busy=true;refreshButton.disabled=true;syncStatus.textContent='Checking public GitHub projects…';
+ try{
+  if(!force){
+   try{
+    const r=await fetch(CACHE_URL,{cache:'no-cache',signal:AbortSignal.timeout(8000)});
+    if(r.ok){const c=validateCatalog(await r.json());if(Date.now()-Date.parse(c.checkedAt)<REFRESH_MS+15*60000 && Date.parse(c.checkedAt)>=lastChecked){setCatalog(c,'GitHub catalog updated');saveLocal(c);return;}}
+   }catch{}
+   if(lastChecked&&Date.now()-lastChecked<REFRESH_MS){syncStatus.textContent='GitHub catalog updated · '+new Date(lastChecked).toLocaleString();return;}
+  }
+  const c=validateCatalog(await discover());setCatalog(c,'Live GitHub check');saveLocal(c);
+ }catch{
+  syncStatus.textContent=lastChecked?'Refresh unavailable · last checked '+new Date(lastChecked).toLocaleString():'Live check unavailable · showing the original catalog';
+ }finally{busy=false;refreshButton.disabled=false;}
+}
+refreshButton.addEventListener('click',()=>refresh(true));
+render();loadLocal();refresh();
+setInterval(()=>refresh(),REFRESH_MS);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastChecked>=REFRESH_MS)refresh();});
