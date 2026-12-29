@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-29T01:59:58.858Z",
+  "checkedAt": "2026-12-29T02:19:28.360Z",
   "projects": [
     {
       "id": "filesense",
@@ -217,7 +217,7 @@
       "screenshot": "docs/screenshots/overview.png",
       "asset": "ChandanLabsDesktop_1.0.0_x64-setup.exe",
       "checksumAsset": "SHA256SUMS.txt",
-      "size": 4182103
+      "size": 4183685
     },
     {
       "id": "repo-cloudvault",
