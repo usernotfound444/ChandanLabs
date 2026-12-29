@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-29T07:20:28.507Z",
+  "checkedAt": "2026-12-29T11:05:21.601Z",
   "projects": [
     {
       "id": "filesense",
@@ -255,27 +255,27 @@
       "category": "PDF & Document Management",
       "desc": "A local-first Windows PDF toolkit with editing, conversion, OCR, compression, redaction, and batch processing.",
       "features": [
-        "PDF viewing and editing",
+        "PDF editing and output previews",
         "Merge, split, rotate and compress",
         "Image and document conversion",
         "Offline OCR",
-        "Raster redaction and password protection",
+        "Raster redaction, sanitization and password protection",
         "PDF forms and signature appearances",
         "Batch processing"
       ],
-      "limits": "Unsigned prerelease. Requires x64 Visual C++ runtime and WebView2. Limited text editing, raster-only redaction and approximate Office exports. Certificate and WIA tools need DocForgeExtras. Office import requires LibreOffice. Scanner and Office import unverified.",
+      "limits": "Unsigned prerelease. Requires x64 Visual C++ runtime and WebView2. Limited text editing, raster-only redaction and approximate Office exports. Certificate and WIA tools need DocForgeExtras. Office import requires LibreOffice. WIA hardware unverified. Office import tested on simple OOXML files.",
       "tone": "#88b8ff",
       "art": false,
       "visibility": "public",
-      "version": "1.0.0",
-      "releaseTag": "v1.0.0",
+      "version": "1.1.0",
+      "releaseTag": "v1.1.0",
       "pre": true,
       "stale": false,
       "branch": "main",
       "screenshot": "docs/screenshots/overview.png",
-      "asset": "DocForge_1.0.0_x64-setup.exe",
+      "asset": "DocForge_1.1.0_x64-setup.exe",
       "checksumAsset": "SHA256SUMS.txt",
-      "size": 49968809
+      "size": 51273494
     }
   ]
 }
