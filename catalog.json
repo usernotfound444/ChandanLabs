@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-28T23:17:18.850Z",
+  "checkedAt": "2026-12-29T00:44:15.862Z",
   "projects": [
     {
       "id": "filesense",
@@ -190,6 +190,34 @@
       "asset": null,
       "checksumAsset": null,
       "size": null
+    },
+    {
+      "id": "repo-cloudvault",
+      "repo": "CloudVault",
+      "name": "CloudVault",
+      "kind": "utility",
+      "category": "Cloud Backup & Storage",
+      "desc": "A local-first Windows cloud backup and storage management application with scheduled backups, integrity verification, and reviewed storage cleanup.",
+      "features": [
+        "Google Drive, OneDrive, Dropbox, S3-compatible and WebDAV adapters",
+        "Scheduled incremental backups with verified object reuse",
+        "Resumable OAuth and multipart S3 uploads",
+        "Reviewed Recycle Bin cleanup after SHA-256 verification",
+        "Snapshot recovery and optional client-side encryption"
+      ],
+      "limits": "Cloud adapters require user credentials and live account validation. WebDAV uploads do not resume. Scheduled jobs require a signed-in Windows session. See the README for other limitations.",
+      "tone": "#88b8ff",
+      "art": false,
+      "visibility": "public",
+      "version": "1.0.0",
+      "releaseTag": "v1.0.0",
+      "pre": true,
+      "stale": false,
+      "branch": "main",
+      "screenshot": "docs/screenshots/overview.png",
+      "asset": "CloudVault_1.0.0_x64-setup.exe",
+      "checksumAsset": "SHA256SUMS.txt",
+      "size": 3670278
     }
   ]
 }
