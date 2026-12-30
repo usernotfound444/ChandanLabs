@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-29T22:44:21.518Z",
+  "checkedAt": "2026-12-30T02:32:29.252Z",
   "projects": [
     {
       "id": "filesense",
@@ -190,6 +190,36 @@
       "asset": "InfiniteTower_1.0.0_Windows_x64.zip",
       "checksumAsset": "SHA256SUMS.txt",
       "size": 35614152
+    },
+    {
+      "id": "repo-apppilot",
+      "repo": "AppPilot",
+      "name": "AppPilot",
+      "kind": "utility",
+      "category": "Windows & Application Management",
+      "desc": "A local-first Windows application manager for discovering, installing, updating and organizing software.",
+      "features": [
+        "Win32, MSI and AppX inventory",
+        "Reviewed WinGet operations",
+        "Windows removal and leftover folder review",
+        "Startup inspection and opt-in usage analytics",
+        "Program folder analysis",
+        "Portable registrations and installation profiles",
+        "Local snapshots and selective restore"
+      ],
+      "limits": "Unsigned prerelease. General removal and startup changes use Windows Settings. Cleanup is read-only. WinGet results may be incomplete. Clean-machine testing remains outstanding.",
+      "tone": "#88b8ff",
+      "art": false,
+      "visibility": "public",
+      "version": "1.0.0",
+      "releaseTag": "v1.0.0",
+      "pre": true,
+      "stale": false,
+      "branch": "main",
+      "screenshot": "docs/screenshots/overview.png",
+      "asset": "AppPilot_1.0.0_x64-setup.exe",
+      "checksumAsset": "SHA256SUMS.txt",
+      "size": 3227741
     },
     {
       "id": "repo-chandanlabsdesktop",
